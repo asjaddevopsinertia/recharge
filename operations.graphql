@@ -1,0 +1,34 @@
+query Inspect($id: ID!) {
+ order(id:$id) {
+  name tags cancelledAt displayFinancialStatus
+  lineItems(first:100) { pageInfo { hasNextPage } nodes { id unfulfilledQuantity sellingPlan { sellingPlanId } variant { id } customAttributes { key value } } }
+  fulfillmentOrders(first:50) { pageInfo { hasNextPage } nodes {
+   id status assignedLocation { location { id } } fulfillmentHolds { id handle heldByRequestingApp }
+   lineItems(first:100) { pageInfo { hasNextPage } nodes { id remainingQuantity lineItem { id } } }
+  } }
+ }
+}
+mutation Hold($id:ID!, $input:FulfillmentOrderHoldInput!) {
+ fulfillmentOrderHold(id:$id, fulfillmentHold:$input) {
+  fulfillmentOrder { id fulfillmentHolds { id handle heldByRequestingApp } }
+  userErrors { message }
+ }
+}
+mutation Release($id:ID!, $holds:[ID!]!) {
+ fulfillmentOrderReleaseHold(id:$id,holdIds:$holds) { userErrors { message } }
+}
+query Shipment($id:ID!) {
+ order(id:$id) {
+  cancelledAt displayFulfillmentStatus tags currentTotalPriceSet { shopMoney { amount } }
+  lineItems(first:2) { nodes { variant { id } } }
+ }
+}
+mutation AddTags($id:ID!, $tags:[String!]!) {
+ tagsAdd(id:$id,tags:$tags) { userErrors { message } }
+}
+mutation RemoveTags($id:ID!, $tags:[String!]!) {
+ tagsRemove(id:$id,tags:$tags) { userErrors { message } }
+}
+mutation CompleteMaster($input:FulfillmentInput!) {
+ fulfillmentCreate(fulfillment:$input) { fulfillment { id } userErrors { message } }
+}

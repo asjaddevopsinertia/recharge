@@ -1,0 +1,1 @@
+{"name":"recharge-setting","private":true,"type":"module","scripts":{"start":"node --env-file=.env server.js","test":"node --test"},"engines":{"node":">=24"},"dependencies":{"mongodb":"^7.5.0"}}

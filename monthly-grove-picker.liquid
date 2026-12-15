@@ -1,0 +1,966 @@
+{%- doc -%}
+  Renders a marmalade collection navigator styled like a variant picker.
+  Always single row, horizontal scroll, never wraps.
+
+  @param {object} product_resource - The current product object (used to highlight the active item).
+  @param {object} [block] - The block object
+{%- enddoc -%}
+
+{%- liquid
+  assign target_collection = null
+  assign display_label = 'Products:'
+  
+  # Check if product is in marmalade-2 collection
+  for collection in product_resource.collections
+    if collection.handle == 'marmalade-2'
+      assign target_collection = collections['marmalade-2']
+      assign display_label = 'Marmalades:'
+      assign collection_handle = 'marmalade-2'
+      break
+    endif
+  endfor
+  
+  # If not in marmalade, check if it's in fruits-2
+  if target_collection == null
+    for collection in product_resource.collections
+      if collection.handle == 'fruits-2'
+        assign target_collection = collections['fruits-2']
+        assign display_label = 'Fruits:'
+        assign collection_handle = 'fruit-2'
+        break
+      endif
+    endfor
+  endif
+-%}
+
+<div class="">
+
+  {% comment %} <h4>1. Select Fruit</h4> {% endcomment %}
+
+{% if product_resource.handle == 'grove-club' %}
+  <grove-box-calendar hidden>
+    <template data-grove-description>{{ product_resource.description }}</template>
+    <div class="grove-box-head"><h3 data-month-heading>This month’s box</h3><div>
+      <button type="button" data-move="-1" aria-label="Previous month"><svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M14.0833 5.75L0.75 5.75M5.75 0.75L0.75 5.75L5.75 10.75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#283A67"/>
+</svg>
+</button>
+      <button type="button" data-move="1" aria-label="Next month"><svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M0.75 5.75L14.0833 5.75M9.08333 10.75L14.0833 5.75L9.08333 0.75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#283A67"/>
+</svg>
+</button>
+    </div></div>
+    <div class="grove-box-card" aria-live="polite" aria-atomic="true">
+      <span class="grove-box-photo" aria-hidden="true">
+        <img data-harvest-photo alt="" width="480" height="480">
+      </span>
+      <div><strong data-fruit></strong><time></time><button type="button" class="grove-read" aria-haspopup="dialog">Read more</button></div>
+    </div>
+    <dialog class="grove-detail" aria-label="Monthly box details">
+      <button type="button" data-close aria-label="Close details" autofocus>×</button>
+      <article>
+        <h2 data-detail-title></h2>
+        <div class="grove-pills">{% for i in (1..4) %}{% assign key = 'pill_benefit_' | append: i %}{% assign pill = product_resource.metafields.custom[key].value %}{% if pill != blank %}<span>{{ pill | escape }}</span>{% endif %}{% endfor %}</div>
+        <div class="grove-stage"><img data-large alt="" width="900" height="900"><button type="button" data-slide="-1" aria-label="Previous image">←</button><button type="button" data-slide="1" aria-label="Next image">→</button></div>
+        <div class="grove-thumbs" aria-label="Gallery images"></div>
+        <details open><summary>Description</summary><div data-copy-body class="data-copy"></div></details>
+        {% assign storage = product_resource.metafields.custom.care_instruction.value %}
+        {% if storage != blank %}
+          <details open><summary>Storage Information</summary>
+            <div class="grove-care">{{ storage | replace: '</br>', '<br>' | replace: '<br/>', '<br>' | replace: '<br />', '<br>' | escape | newline_to_br | replace: '&lt;br&gt;', '<br>' | replace: '<br><br><br />', '<br><br>' }}</div>
+          </details>
+        {% endif %}
+<template data-copy="Clementines">{% assign variety = all_products['clementines'] %}{% if variety.description != blank %}{{ variety.description }}{% else %}<p class="p1">If childhood holidays were a fruit: sweet, fun and delicious to savor. Sunshine packaged by nature. Happy, bright and brimming with scintillating sweetness, these easy-to-peel Clementines shine like a thousand little suns. <span style="font-family: -apple-system, BlinkMacSystemFont, 'San Francisco', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif; font-size: 0.875rem;">Love at first taste or your money back, guaranteed. How delicious. </span></p>{% endif %}</template>
+<template data-copy="Navel Oranges">{% assign variety = all_products['navel-oranges'] %}{% if variety.description != blank %}{{ variety.description }}{% else %}Bursting with sweet succulence and energizing Vitamin C. Irresistibly juicy and sweet with a zesty finish. Love at first taste or your money back, guaranteed. How delicious.{% endif %}</template>
+<template data-copy="Meyer Lemons">{% assign variety = all_products['meyer-lemons'] %}{% if variety.description != blank %}{{ variety.description }}{% else %}Sweeter than a normal lemon with a floral fragrancy sure to floor your senses. A cross between a lemon and a mandarin orange, the Meyer lemon has a smooth golden skin the color of sunshine. Love at first taste or your money back, guaranteed. How delicious.{% endif %}</template>
+<template data-copy="Cara Cara Oranges">{% assign variety = all_products['cara-cara-1'] %}{% if variety.description != blank %}{{ variety.description }}{% else %}Glowing ruby-red inside, Cara Cara gets its charming colors from Lycopene, a powerful anti-oxidant. Sweet-tart notes of strawberry, raspberry and rose. Nature's summer wine. Love at first taste or your money back, guaranteed. How delicious.{% endif %}</template>
+<template data-copy="Pixie Tangerines">{% assign variety = all_products['pixie-tangerines'] %}{% if variety.description != blank %}{{ variety.description }}{% else %}Ojai's citrus sweetheart with a bright, full flavor and a sharp, zesty aroma. Sweet, sugary taste balanced with a zesty, mild tang. An Ojai classic. Love at first taste or your money back, guaranteed. How delicious.{% endif %}</template>
+<template data-copy="Tango Tangerines">{% assign variety = all_products['tango-tangerines'] %}{% if variety.description != blank %}{{ variety.description }}{% else %}Bright, fragrant, refreshing, and seductively juicy, our Tango tangerines taste sweeter than young love. Sweet and tart, seedless with an easy-to-peel rind. Love at first taste or your money back, guaranteed. How delicious.{% endif %}</template>
+<template data-copy="Valencia Oranges">{% assign variety = all_products['valencia-oranges'] %}{% if variety.description != blank %}{{ variety.description }}{% else %}Fresh, tree-ripened Ojai Valencia oranges delivered to your doorstep. Sun shining on your tongue with a zesty kiss at the end. A Vitamin C waterfall saturated in sweet sunshine. Love at first taste or your money back, guaranteed. How delicious.{% endif %}</template>
+<template data-copy="Satsuma Mandarins">{% assign variety = all_products['satsuma-tangerines'] %}{% if variety.description != blank %}{{ variety.description }}{% else %}Easy-to-peel with a loose-fitting rind full of aromatic citrus oils. A Japanese variety dating back to the 14th century. Bright and incredibly aromatic, Satsuma balances honeyed sweetness with an invigorating bite of zesty undertones. Love at first taste or your money back, guaranteed. How delicious.{% endif %}</template>
+      </article>
+    </dialog>
+  </grove-box-calendar>
+  <style>
+    .grove-read{display:inline-block;border:0;padding:0;margin-top:8px;background:none;text-decoration:underline;color:inherit;font:inherit;cursor:pointer}
+    .grove-read{
+    font-family: 'MyCustomFont', sans-serif !important;
+font-weight: 400;
+font-style: Regular;
+font-size: 18px;
+leading-trim: NONE;
+line-height: 26px;
+letter-spacing: -1%;
+text-decoration: underline;
+text-decoration-style: solid;
+text-decoration-offset: 0%;
+
+text-decoration-skip-ink: auto;
+}
+    dialog.grove-detail{box-sizing:border-box;position:fixed;inset:0 0 0 auto;margin:auto 0 auto auto;width:min(540px,100%);height:100dvh;max-height:100%;max-width:100%;padding:0;border:0;background:#fbfaf8;color:#283a67;overflow-y:auto;overscroll-behavior:contain}
+    .grove-detail::backdrop{background:rgba(34,49,91,.72)}
+    .grove-detail article{padding:66px 28px 40px}
+    .grove-detail h2{font:inherit;font-weight:500;font-size:clamp(24px,3vw,30px);line-height:1.15;margin:0 0 14px;color:inherit;letter-spacing: -2%!important;}
+
+
+    
+    .grove-detail button{cursor:pointer;color:inherit}
+    .grove-detail [data-close],.grove-stage button{position:absolute;border-radius:50%;width:36px;height:36px;border:1px solid #283a6730;background:#fbfaf8;display:grid;place-items:center;padding:0}
+    .grove-detail [data-close]{right:14px;top:14px;font-size:22px}
+    .grove-pills{display:flex;gap:6px;flex-wrap:wrap}.grove-pills span{padding:5px 9px;background:#283A670A;text-transform:uppercase;font-size:11px;letter-spacing:8%;}
+    .grove-stage{position:relative;margin-top:20px}.grove-stage img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:4px}
+    .grove-stage button{top:50%;transform:translateY(-50%);left:10px}.grove-stage button:last-child{left:auto;right:10px}
+    .grove-thumbs{display:flex;overflow-x:auto;gap:5px;margin-top:8px}.grove-thumbs button{padding:0;background:none;border:1px solid transparent;border-radius:4px;overflow:hidden;flex:0 0 16%}.grove-thumbs [aria-pressed=true]{border-color:#283a67}.grove-thumbs img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+    .grove-detail details:not([open]) summary::after{content:"+"}.grove-detail summary::-webkit-details-marker{display:none}.grove-detail [data-copy-body] h3{font:inherit;font-weight:600;margin:16px 0 4px}
+    .grove-detail details{margin-top:26px;border-bottom:1px solid #283a6730;padding-bottom:16px}.grove-detail summary{cursor:pointer;list-style:none}.grove-detail summary::after{content:'+';float:right}.grove-detail details[open] summary::after{content:'−'}
+    @media(max-width:600px){dialog.grove-detail{inset:auto 0 0;width:100%;height:auto;max-height:90dvh;margin:0}.grove-detail article{padding:48px 16px 24px}}
+    dialog.grove-detail{width:min(578px,100%);color:#283a67;background:#fbfaf9}
+    .grove-detail article{padding:58px 31px 28px}
+    .grove-detail h2{font-size:34px;line-height:1.14;letter-spacing:-.03em;margin:0 0 18px}
+    .grove-pills{gap:8px}.grove-pills span{padding:9px 12px;border-radius:4px;font-size:12px;letter-spacing:.045em;color:#283A67C2}
+    .grove-stage{margin-top:30px}.grove-thumbs{gap:5px;margin-top:11px}
+    .grove-thumbs button{box-sizing:border-box;min-width:0;flex:0 0 var(--grove-thumb-width,calc((100% - 25px)/6))}
+    .grove-detail details{margin:0;padding:23px 0;border-bottom:1px solid #283a672e;font-size:17px;line-height:1.5;color:#56668c}
+    .grove-detail details:first-of-type{padding-top:38px}
+    .grove-detail details summary{display:block;font-size:19px;font-weight:500;color:#283a67;ont-weight: 500!important;
+    font-style: Medium;
+    font-size: 18px!important;
+    leading-trim: NONE;
+    line-height: 22px!important;
+    letter-spacing: -1%!important;
+    
+    text-transform: uppercase!important;
+    margin-bottom: 0!important;
+}
+.data-copy, .grove-care{
+font-family: MyCustomFont, sans-serif!important;
+    font-weight: 400!important;
+    font-style: Regular;
+    font-size: 18px!important;
+    leading-trim: NONE;
+    line-height: 26px!important;
+    letter-spacing: -1%!important;
+    color: #283a67c2!important;
+    margin-top: -4px!important;}
+    .grove-detail details[open] summary{margin-bottom:9px}
+    .grove-detail details p{margin:0 0 .65em}.grove-detail details p:last-child{margin-bottom:0}
+    @media(max-width:600px){dialog.grove-detail{width:100%}.grove-detail article{padding:48px 16px 20px}.grove-detail h2{font-size:26px}.grove-detail details{font-size:15px}.grove-detail details summary{font-size:17px}}
+    grove-box-calendar:not([hidden]){display:block;margin:0 0 20px;color:#283a67}
+    .grove-box-head,.grove-box-head>div,.grove-box-card{display:flex;align-items:center}
+    .grove-box-head{justify-content:space-between;margin-bottom:10px;font-size:1.2em}
+    .grove-box-head>div{gap:8px}
+    .grove-box-head button{display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid #283a6733;border-radius:50%;background:transparent;color:inherit;font:inherit;cursor:pointer}
+    .grove-box-card{overflow:hidden;border:1px solid #283a6733;border-radius:4px;gap:16px}
+    .grove-box-photo{align-self:stretch;flex:0 0 28%;aspect-ratio:1;background:#f3f2f2}
+    .grove-box-photo{display:flex;position:relative;overflow:hidden}
+    .grove-box-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .grove-box-card>div{padding:12px 12px 12px 0}
+    .grove-box-card time{display:block;margin-top:6px;}
+  </style>
+  <script>
+    if (!customElements.get('grove-box-calendar')) {
+      const galleries = {
+  "Clementines": [
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/MG_Clementines_5LB_2.jpg?v=1705898714",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/MG_Clementines_5LB_2_f87e938d-1063-4a3b-8ea6-079dffddcc46.jpg?v=1705898714",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/MG_Clementines_CenterPanel.jpg?v=1705898714",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/MG_Clementines_LeftPanel.jpg?v=1705898714",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/MG_Clementines_RightPanel.jpg?v=1705898714",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/MG_Clementines_10LB_2.jpg?v=1705898743",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/MG_Clementines_20LB_2.jpg?v=1705898756"
+  ],
+  "Navel Oranges": [
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/Navel_Orange_5LB_Box5.jpg?v=1674444863",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/Navel_Orange_5LB_Box5_74539810-88b4-4d8f-a8aa-3d46e44499f0.jpg?v=1674444863",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/Oranges_CloseUp_Web.jpg?v=1674444863",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/Oranges_CloseUp_Web2.jpg?v=1674444863",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/Navel_Orange_NetBag.jpg?v=1674444863",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/Navel_Oranges_10LBBox_5eecf6f2-460e-471b-a9ed-1bd2589ee9c6.jpg?v=1675748356",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/MG_20LB_Valencia_1_0ad57ae6-152f-4874-9dea-18c562eeafdf.jpg?v=1707711891"
+  ],
+  "Meyer Lemons": {% assign lemon = all_products['meyer-lemons'] %}{% if lemon != blank %}[{% for photo in lemon.images %}{{ photo | image_url: width: 1080 | json }}{% unless forloop.last %},{% endunless %}{% endfor %}]{% else %}[
+  "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/Marmalade_Grove_Meyer_Lemons_Shipper.jpg?v=1648936416",
+  "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/Marmalade_Grove_Meyer_Lemons_Shipper_5ea853e2-9d51-4172-9fe9-76985efa7f5c.jpg?v=1648936496",
+  "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/Marmalade_Grove_Meyer_Lemons_Bowl.jpg?v=1648936496",
+  "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/Marmalade_Grove_Meyer_Lemons_Detail.jpg?v=1648936496",
+  "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/Marmalade_Grove_Meyer_Lemons_Two.jpg?v=1648936496",
+  "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/Marmalade_Grove_Meyer_Lemons_Crate.jpg?v=1648936496",
+  "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/MG_Lemon_10LB.jpg?v=1704993645",
+  "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/MG_Lemon_20LB.jpg?v=1704993744"
+]{% endif %},
+  "Cara Cara Oranges": [
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/Cara-Cara-Shipper.jpg?v=1649023554",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/Cara-Cara-Shipper_6a46838c-158f-4f4a-9cfc-95a89cc1e0c0.jpg?v=1649023554",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/Marmalade_Grove_CaraCara_Oranges.jpg?v=1649023554",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/Marmalade_Grove_CaraCara_Texture.jpg?v=1649023554",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/Marmalade_Grove_CaraCara_Texture2.jpg?v=1649023554",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/Marmalade_Grove_CaraCara_Orange_Crate.jpg?v=1649023554",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/CaraOranges_10LBBox_5eecf6f2-460e-471b-a9ed-1bd2589ee9c6_1.jpg?v=1707581968",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/MG_20LB_Cara.jpg?v=1707582021"
+  ],
+  "Pixie Tangerines": [
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade-Grove-Ojai-Pixie-Tangerine-Fruit-Box-1.jpg?v=1751877867",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/IMG-9999.jpg?v=1785768907",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade-Grove-Ojai-Pixie-Tangerine-Fruit-Box-2.jpg?v=1751996125",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade-Grove-Ojai-Pixie-Tangerine-Fruit-Box-3.jpg?v=1751996125",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade-Grove-Ojai-Pixie-Tangerine-Fruit-Box-4.jpg?v=1751996125",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade-Grove-Ojai-Pixie-Tangerine-Fruit-Box-5.jpg?v=1751996125",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade-Grove-Ojai-Pixie-Tangerine-Fruit-Box-6.jpg?v=1751996125"
+  ],
+  "Tango Tangerines": [
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade-Grove-Ojai-Tango-Tangerine-Fruit-Box-1_045c3535-d8f8-451b-929e-03ef44a7e774.jpg?v=1751513104",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade-Grove-Ojai-Tango-Tangerine-Fruit-Box-1_3a428028-634c-4e49-9a7b-6e0dafa39cde.jpg?v=1787081145",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade-Grove-Ojai-Tango-Tangerine-Fruit-Box-2.jpg?v=1751699786",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade-Grove-Ojai-Tango-Tangerine-Fruit-Box-3.jpg?v=1751699786",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade-Grove-Ojai-Tango-Tangerine-Fruit-Box-4.jpg?v=1751699786",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade-Grove-Ojai-Tango-Tangerine-Fruit-Box-5.jpg?v=1751699786",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade-Grove-Ojai-Tango-Tangerine-Fruit-Box-6.jpg?v=1751699786",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/MG_Tango_10LB_2f9289a4-dd59-4562-b1f5-17c6279731bd.jpg?v=1654275131"
+  ],
+  "Valencia Oranges": [
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/MG_Valencia_Oranges_5LB_Final_2.jpg?v=1688343444",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/MG_Valencia_Oranges_5LB_Final_2_2d8ae564-d007-4546-95e8-306cf4447cbb.jpg?v=1688343444",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade_Grove_Valencia_Oranges_2.jpg?v=1688343444",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade_Grove_Valencia_Close_1.jpg?v=1688343444",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade_Grove_Valencia_Oranges_1.jpg?v=1688343444",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/MG_Valencia_Oranges_1.jpg?v=1688943361",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/MG_Valencia_Oranges_2.jpg?v=1688943423",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/MG_20LB_Valencia.jpg?v=1696998410",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/MG_20LB_Valencia_1.jpg?v=1696998455",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/MG_20LB_Valencia_2.jpg?v=1697000363"
+  ],
+  "Satsuma Mandarins": [
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/MG_Satsuma_Box.jpg?v=1672715794",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/MG_Satsuma_Box_545df0bf-61d0-4e48-b89f-f11e8c9896fe.jpg?v=1672715794",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/MG_Satsuma_Tangerines_Floor.jpg?v=1672715794",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/MG_Satsuma_Tree.jpg?v=1672715794",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/MG_Satsuma_CloseUp.jpg?v=1672715794",
+    "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/MG_Pixie_Box_10LB_41175259-541a-4c78-866a-761fc0a8368b.jpg?v=1701966742"
+  ]
+};
+      const cardPhotos = [
+        "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/MG_Clementines_CenterPanel.jpg?v=1705898714&width=440",
+        "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/Navel_Orange_NetBag.jpg?v=1674444863&width=440",
+        "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/Marmalade_Grove_Meyer_Lemons_Bowl.jpg?v=1648936496&width=440",
+        "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/Marmalade_Grove_Meyer_Lemons_Bowl.jpg?v=1648936496&width=440",
+        "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade-Grove-Ojai-Pixie-Tangerine-Fruit-Box-5.jpg?v=1751996125&width=440",
+        "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade-Grove-Ojai-Pixie-Tangerine-Fruit-Box-6.jpg?v=1751996125&width=440",
+        "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade-Grove-Ojai-Tango-Tangerine-Fruit-Box-5.jpg?v=1751699786&width=440",
+        "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade-Grove-Ojai-Tango-Tangerine-Fruit-Box-5.jpg?v=1751699786&width=440",
+        "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade_Grove_Valencia_Oranges_1.jpg?v=1688343444&width=440",
+        "https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade_Grove_Valencia_Oranges_1.jpg?v=1688343444&width=440",
+        "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/MG_Satsuma_Tangerines_Floor.jpg?v=1672715794&width=440",
+        "https://cdn.shopify.com/s/files/1/0553/7896/8629/products/MG_Satsuma_Tangerines_Floor.jpg?v=1672715794&width=440"
+      ];
+      const schedule = [
+  [
+    11,
+    [
+      "Clementines"
+    ]
+  ],
+  [
+    8,
+    [
+      "Navel Oranges",
+      "Meyer Lemons"
+    ]
+  ],
+  [
+    22,
+    [
+      "Cara Cara Oranges",
+      "Meyer Lemons"
+    ]
+  ],
+  [
+    19,
+    [
+      "Cara Cara Oranges",
+      "Meyer Lemons"
+    ]
+  ],
+  [
+    17,
+    [
+      "Pixie Tangerines"
+    ]
+  ],
+  [
+    14,
+    [
+      "Pixie Tangerines"
+    ]
+  ],
+  [
+    19,
+    [
+      "Tango Tangerines"
+    ]
+  ],
+  [
+    16,
+    [
+      "Tango Tangerines"
+    ]
+  ],
+  [
+    20,
+    [
+      "Valencia Oranges"
+    ]
+  ],
+  [
+    25,
+    [
+      "Valencia Oranges"
+    ]
+  ],
+  [
+    22,
+    [
+      "Satsuma Mandarins"
+    ]
+  ],
+  [
+    13,
+    [
+      "Satsuma Mandarins"
+    ]
+  ]
+];
+      customElements.define('grove-box-calendar', class extends HTMLElement {
+        connectedCallback() {
+          // A product section may be inserted before its children finish parsing.
+          this.timer = setTimeout(() => this.initialize(), 0);
+        }
+        disconnectedCallback() {
+          clearTimeout(this.timer);
+          this.events?.abort();
+        }
+        initialize() {
+          this.events = new AbortController();
+          const section = this.closest('.shopify-section') || this.closest('main');
+          const template = this.querySelector('[data-grove-description]');
+          const normalize = text => text.replace(/\s+/g, ' ').trim();
+          const description = normalize(template.content.textContent);
+          if (section) {
+            for (const el of section.querySelectorAll('div,section,p,product-description')) {
+              if (el.contains(this) || !(el.compareDocumentPosition(this) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
+              if (el.closest('dialog,details,header,footer,template')) continue;
+              const marked = el.matches('.product__description,.product-description,.hdt-product-info__description,[itemprop="description"],[data-testid="product-description"],[data-block-type="product-description"],product-description');
+              if (marked || (description && normalize(el.textContent) === description)) {
+                el.style.setProperty('display', 'none', 'important');
+                break;
+              }
+            }
+          }
+          const parts = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/Los_Angeles',
+  year: 'numeric',
+  month: 'numeric',
+  day: 'numeric'
+}).formatToParts(new Date());
+
+const number = type =>
+  Number(parts.find(part => part.type === type).value);
+
+const year = number('year');
+const actualMonth = number('month') - 1;
+const today = number('day');
+
+const shippingDay = schedule[actualMonth][0];
+
+// Advance to the next box on shipping day
+const currentMonth =
+  actualMonth + (today >= shippingDay ? 1 : 0);
+
+let month = currentMonth;
+          const format = new Intl.DateTimeFormat('en-US', {
+            timeZone:'UTC', year:'numeric', month:'long', day:'numeric'
+          });
+          const dialog = this.querySelector('dialog');
+          const thumbs = dialog.querySelector('.grove-thumbs');
+          let slides = [];
+          let index = 0;
+          const imageUrl = url => {
+            const resized = new URL(url, document.baseURI);
+            resized.searchParams.set('width', String(Math.min(1080, Math.ceil(Math.min(window.innerWidth, 540) * window.devicePixelRatio))));
+            return resized.href;
+          };
+          const showSlide = next => {
+            index = (next + slides.length) % slides.length;
+            const {url, label} = slides[index];
+            const large = dialog.querySelector('[data-large]');
+            large.src = imageUrl(url);
+            for (const offset of [-1, 1]) {
+              const preload = new Image();
+              preload.src = imageUrl(slides[(index + offset + slides.length) % slides.length].url);
+            }
+            large.alt = label;
+            Array.from(thumbs.children).forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+            thumbs.children[index].scrollIntoView({block:'nearest', inline:'nearest'});
+          };
+          const openDetails = () => {
+            const columns = Math.max(1, Math.min(6, slides.length));
+            thumbs.style.setProperty('--grove-thumb-width', `calc((100% - ${(columns - 1) * 5}px) / ${columns})`);
+            thumbs.replaceChildren(...slides.map(({url, label}, i) => {
+              const button = document.createElement('button');
+              button.type = 'button';
+              button.dataset.index = i;
+              button.setAttribute('aria-label', label + ', image ' + (i + 1));
+              const img = new Image();
+              img.alt = '';
+              const thumbnail = new URL(url, document.baseURI);
+              thumbnail.searchParams.set('width', '140');
+              img.src = thumbnail.href;
+              button.append(img);
+              return button;
+            }));
+            dialog.querySelectorAll('details').forEach(details => { details.open = true; });
+            dialog.showModal();
+            showSlide(0);
+            dialog.scrollTop = 0;
+          };
+          const render = () => {
+            const date = new Date(Date.UTC(year,month,1));
+            const [day, varieties] = schedule[date.getUTCMonth()];
+            const fruit = varieties.join(' & ');
+            const groups = varieties.map(name => galleries[name].slice(1).map(url => ({url, label:name}))).filter(group => group.length);
+            slides = [...groups.map(group => group[0]), ...groups.flatMap(group => group.slice(1))];
+            const cardImage = this.querySelector('[data-harvest-photo]');
+            cardImage.src = cardPhotos[date.getUTCMonth()];
+            for (const offset of [-1, 1]) {
+              const preload = new Image();
+              preload.fetchPriority = 'low';
+              preload.src = cardPhotos[(date.getUTCMonth() + offset + 12) % 12];
+            }
+            const body = dialog.querySelector('[data-copy-body]');
+            body.replaceChildren();
+            for (const name of varieties) {
+              if (varieties.length > 1) {
+                const heading = document.createElement('h3');
+                heading.textContent = name;
+                body.append(heading);
+              }
+              const description = dialog.querySelector('[data-copy="' + name + '"]');
+              body.append(description.content.cloneNode(true));
+            }
+            dialog.querySelector('[data-detail-title]').textContent = fruit;
+            date.setUTCDate(day);
+            this.querySelector('[data-month-heading]').textContent = month === currentMonth
+              ? 'This month’s box'
+              : date.toLocaleDateString('en-US', { month:'long', timeZone:'UTC' });
+            this.querySelector('[data-fruit]').textContent = fruit;
+            const time = this.querySelector('time');
+            time.dateTime = date.toISOString().slice(0,10);
+            time.textContent = 'Ships ' + format.format(date);
+          };
+          this.addEventListener('click', event => {
+            if (event.target.closest('.grove-read')) return openDetails();
+            if (event.target.closest('[data-close]') || event.target === dialog) return dialog.close();
+            const slide = event.target.closest('[data-slide]');
+            if (slide) return showSlide(index + Number(slide.dataset.slide));
+            const thumb = event.target.closest('[data-index]');
+            if (thumb) return showSlide(Number(thumb.dataset.index));
+            const button = event.target.closest('button[data-move]');
+            if (!button) return;
+            month += Number(button.dataset.move);
+            render();
+          }, {signal:this.events.signal});
+          render();
+          this.hidden = false;
+        }
+      });
+    }
+  </script>
+  {%- assign selected_variant = product_resource.selected_or_first_available_variant -%}
+  
+
+
+
+  <div
+    class="grove-size-picker"
+    aria-label="Select box size"
+    {{ block.shopify_attributes }}
+  >
+    {%- for variant in product_resource.variants -%}
+      {%- assign size_label = variant.option1  | upcase -%}
+
+      {%- if size_label == '5 LB' or size_label == '10 LB' -%}
+        <a
+          href="{{ product_resource.url }}?variant={{ variant.id }}"
+          class="grove-size-picker__box{% if variant.id == selected_variant.id %} grove-size-picker__box--active{% endif %}"
+          {% if variant.id == selected_variant.id %}
+            aria-current="true"
+          {% endif %}
+          aria-label="{{ size_label | escape }}{% unless variant.available %} — Sold out{% endunless %}"
+        >
+          <span>{{ size_label }}</span>
+
+          {% unless variant.available %}
+            <small>Sold out</small>
+          {% endunless %}
+        </a>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+
+  <style>
+    .grove-size-picker {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 12px;
+      margin: 2px 0 16px;
+    }
+
+    .grove-size-picker__box {
+      box-sizing: border-box;
+      width: 100px;
+      padding-bottom:12px;
+      padding-top:12px;
+      flex:1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid #283a6733;
+      border-radius: 4px;
+      
+      color: #283a67;
+      font-size: 16px;
+      
+      line-height: 1;
+      text-decoration: none;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .grove-size-picker__box--active {
+      border: 1px solid #283a67;
+      
+    }
+
+    .grove-size-picker__box:hover {
+      border-color: #283a67;
+    }
+
+    .grove-size-picker__box:focus-visible {
+      outline: 2px solid #283a67;
+      outline-offset: 3px;
+    }
+
+    .grove-size-picker__box small {
+      font-size: 11px;
+      font-weight: 400;
+    }
+  </style>
+
+{% elsif product_resource.handle == 'monthly-grove-box' %}
+  <monthly-grove-start data-product="{{ product_resource.id }}" {{ block.shopify_attributes }}>
+    <div class="mgs-heading">Starting month</div>
+    <div class="mgs-frame">
+      <div class="mgs-track" role="radiogroup" aria-label="Starting month"></div>
+      <button type="button" data-step="-1" aria-label="Previous months" hidden>&larr;</button>
+      <button type="button" data-step="1" aria-label="Next months" hidden>&rarr;</button>
+    </div>
+    <input type="hidden" name="properties[Start month]" form="BuyButtons-ProductForm-{{ section.id }}" disabled>
+  </monthly-grove-start>
+  <style>
+    monthly-grove-start{display:block;min-width:0;width:100%;color:#283a67;font-family:'MyCustomFont',sans-serif;container-type:inline-size}
+    monthly-grove-start .mgs-heading{font-size:16px;font-weight:500;line-height:24px;margin-bottom:12px}
+    monthly-grove-start .mgs-frame{position:relative;--paper:#fbfaf9}
+    monthly-grove-start .mgs-track{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+    monthly-grove-start .mgs-track::-webkit-scrollbar{display:none}
+    monthly-grove-start .mgs-track{position:relative;height:auto;max-height:none;align-items:flex-start}
+    monthly-grove-start .mgs-card{
+      position:relative;display:grid;grid-template-columns:minmax(0,1fr);
+      grid-template-rows:198px 104px;flex:0 0 200px;width:200px;height:304px;
+      box-sizing:border-box;scroll-snap-align:start;border:1px solid #cdd3df;
+      border-radius:4px;overflow:hidden;background:var(--paper);color:#283a67;text-align:left;
+    }
+    monthly-grove-start .mgs-card:has(:checked){border-color:#203875}
+    monthly-grove-start .mgs-card:has(:focus-visible){outline:2px solid #203875;outline-offset:-4px}
+    monthly-grove-start .mgs-card > input[type=radio]{
+      display:block!important;position:absolute!important;inset:0;z-index:1;margin:0;
+      width:100%!important;height:100%!important;opacity:0;cursor:pointer;clip:auto;clip-path:none;
+    }
+    monthly-grove-start .mgs-card > img{display:block;position:static;width:100%;height:198px;object-fit:cover;background:#f3f2f2}
+    monthly-grove-start .mgs-caption{display:block;box-sizing:border-box;padding:16px 16px 20px;white-space:normal}
+    monthly-grove-start .mgs-title{display:block;margin:0 0 4px;font-size:18px;font-weight:500;line-height:24px}
+    monthly-grove-start .mgs-fruit{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#52648c;font-size:14px;line-height:20px}
+    monthly-grove-start [data-step][hidden]{display:none!important}
+    monthly-grove-start [data-step]:not([hidden]){position:absolute;top:56%;transform:translateY(-50%);display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid #d8dde6;border-radius:50%;background:var(--paper);color:inherit;font:20px/1 sans-serif;cursor:pointer;z-index:1}
+    monthly-grove-start [data-step="1"]{right:10px}
+    monthly-grove-start [data-step="-1"]{left:10px}
+    monthly-grove-start .mgs-frame:has([data-step="1"]:not([hidden])):after{content:"";position:absolute;inset:0 0 0 auto;width:70px;background:linear-gradient(90deg,transparent,var(--paper));pointer-events:none}
+  </style>
+  <script>
+    if (!customElements.get('monthly-grove-start')) {
+      const harvest = [["Clementines","https://cdn.shopify.com/s/files/1/0553/7896/8629/files/MG_Clementines_CenterPanel.jpg?v=1705898714&width=440"],
+        ["Navel Oranges & Meyer Lemons","https://cdn.shopify.com/s/files/1/0553/7896/8629/products/Navel_Orange_NetBag.jpg?v=1674444863&width=440"],
+        ["Cara Cara Oranges & Meyer Lemons","https://cdn.shopify.com/s/files/1/0553/7896/8629/products/Marmalade_Grove_Meyer_Lemons_Bowl.jpg?v=1648936496&width=440"],
+        ["Cara Cara Oranges & Meyer Lemons","https://cdn.shopify.com/s/files/1/0553/7896/8629/products/Marmalade_Grove_Meyer_Lemons_Bowl.jpg?v=1648936496&width=440"],
+        ["Pixie Tangerines","https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade-Grove-Ojai-Pixie-Tangerine-Fruit-Box-5.jpg?v=1751996125&width=440"],
+        ["Pixie Tangerines","https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade-Grove-Ojai-Pixie-Tangerine-Fruit-Box-6.jpg?v=1751996125&width=440"],
+        ["Tango Tangerines","https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade-Grove-Ojai-Tango-Tangerine-Fruit-Box-5.jpg?v=1751699786&width=440"],
+        ["Tango Tangerines","https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade-Grove-Ojai-Tango-Tangerine-Fruit-Box-5.jpg?v=1751699786&width=440"],
+        ["Valencia Oranges","https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade_Grove_Valencia_Oranges_1.jpg?v=1688343444&width=440"],
+        ["Valencia Oranges","https://cdn.shopify.com/s/files/1/0553/7896/8629/files/Marmalade_Grove_Valencia_Oranges_1.jpg?v=1688343444&width=440"],
+        ["Satsuma Mandarins","https://cdn.shopify.com/s/files/1/0553/7896/8629/products/MG_Satsuma_Tangerines_Floor.jpg?v=1672715794&width=440"],
+        ["Satsuma Mandarins","https://cdn.shopify.com/s/files/1/0553/7896/8629/products/MG_Satsuma_Tangerines_Floor.jpg?v=1672715794&width=440"]];
+      customElements.define('monthly-grove-start', class extends HTMLElement {
+        connectedCallback() {
+          this.timer = setTimeout(() => this.setup(), 0);
+        }
+        disconnectedCallback() {
+          clearTimeout(this.timer);
+          this.events?.abort();
+          this.resize?.disconnect();
+        }
+        setup() {
+          this.events = new AbortController();
+          const {signal} = this.events;
+          const track = this.querySelector('.mgs-track');
+          const field = this.querySelector('input[type=hidden]');
+          const [prev,next] = this.querySelectorAll('[data-step]');
+          const scope = this.closest('.shopify-section') || this.parentElement;
+          const isProductForm = form => form instanceof HTMLFormElement &&
+            form.action.split('?')[0].endsWith('/cart/add') &&
+            (form.elements.namedItem('product-id')?.value === this.dataset.product ||
+              (form.id === field.getAttribute('form') && scope.contains(form)));
+          const sync = form => {
+            if (!isProductForm(form)) return;
+            if (form.id && scope.contains(form)) field.setAttribute('form', form.id);
+          };
+          const key = 'groveStart:' + this.dataset.product;
+          let saved = field.value;
+          try { saved ||= sessionStorage.getItem(key); } catch {}
+          const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone:'America/Los_Angeles', year:'numeric', month:'numeric'
+          }).formatToParts(new Date());
+          const part = type => Number(parts.find(p => p.type === type).value);
+          const name = new Intl.DateTimeFormat('en-US',{month:'long',timeZone:'UTC'});
+          track.replaceChildren();
+          // The backend accepts future months only. The first option is next month.
+          for (let i=0; i<12; i++) {
+            const date = new Date(Date.UTC(part('year'),part('month')+i,1));
+            const [fruit,photo] = harvest[date.getUTCMonth()];
+            const label = document.createElement('div');
+            label.className = 'mgs-card';
+            label.innerHTML = '<input type="radio"><img alt="" width="200" height="200"><div class="mgs-caption"><div class="mgs-title"></div><div class="mgs-fruit"></div></div>';
+            const [radio,img,caption] = label.children;
+            const [title,copy] = caption.children;
+            radio.name = key + ':' + this.closest('.shopify-section')?.id;
+            radio.value = date.toISOString().slice(0,7);
+            
+            img.loading = i < 3 ? 'eager' : 'lazy';
+            img.src = photo;
+            title.textContent = name.format(date);
+            label.title = title.textContent + " " + date.getUTCFullYear();
+            radio.setAttribute('aria-label', label.title + ', ' + fruit);
+            copy.textContent = fruit;
+            track.append(label);
+            if (i === 0 || radio.value === saved) radio.checked = true;
+          }
+          const select = () => {
+            const radio = track.querySelector(':checked');
+            field.value = radio.value;
+            field.disabled = false;
+            try { sessionStorage.setItem(key,field.value); } catch {}
+            scope.querySelectorAll('form').forEach(sync);
+            const card = radio.parentElement;
+            if (card.offsetLeft < track.scrollLeft || card.offsetLeft + card.offsetWidth > track.scrollLeft + track.clientWidth)
+              track.scrollLeft = card.offsetLeft;
+          };
+          track.addEventListener('change',select,{signal});
+          document.addEventListener('formdata',event => {
+            if (isProductForm(event.target)) event.formData.set(field.name,field.value);
+          },{signal,capture:true});
+          const arrows = () => {
+            prev.hidden = track.scrollLeft <= 1;
+            next.hidden = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
+          };
+          for (const button of [prev,next]) button.addEventListener('click',() => {
+            track.scrollBy({left:Number(button.dataset.step)*(track.firstElementChild.offsetWidth+8),
+              behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+          },{signal});
+          track.addEventListener('scroll',arrows,{signal,passive:true});
+          this.resize = new ResizeObserver(arrows);
+          this.resize.observe(track);
+          select();
+          arrows();
+        }
+      });
+    }
+  </script>
+
+{% elsif target_collection and target_collection.products.size > 0 %}
+  <div
+    class="custom-variant-picker"
+    data-section-id="{{ section.id }}"
+    {% if product_resource %}data-product-id="{{ product_resource.id }}"{% endif %}
+    {{ block.shopify_attributes }}
+  >
+    <div class="custom-variant-picker__option">
+      <span class="custom-variant-picker__label">
+        Marmalades: 
+        <span class="custom-variant-picker__selected-value">
+          {% if product_resource %}{{ product_resource.title | escape }}{% else %}Choose a flavour{% endif %}
+        </span>
+      </span>
+
+      <div class="custom-variant-picker__values-scroll">
+        <div class="custom-variant-picker__values">
+          {%- for marmalade_product in target_collection.products -%}
+            {%- liquid
+              assign is_current = false
+              if product_resource and product_resource.id == marmalade_product.id
+                assign is_current = true
+              endif
+              assign featured_media = marmalade_product.featured_media
+            -%}
+
+            <a
+              href="{{ marmalade_product.url }}"
+              class="custom-variant-picker__circle-link"
+              aria-label="{{ marmalade_product.title | escape }}"
+              {% if is_current %}aria-current="page"{% endif %}
+            >
+              <span class="custom-variant-picker__circle {% if marmalade_product.available == false %}custom-variant-picker__circle--unavailable{% endif %} {% if is_current %}custom-variant-picker__circle--active{% endif %}">
+                {% if featured_media %}
+                  <img
+                    src="{{ featured_media | image_url: width: 240 }}"
+                    alt="{{ marmalade_product.title | escape }}"
+                    width="120"
+                    height="120"
+                    loading="lazy"
+                  >
+                {% else %}
+                  <span class="custom-variant-picker__text-fallback">
+                    {{ marmalade_product.title | escape | truncate: 3, '' }}
+                  </span>
+                {% endif %}
+              </span>
+              <span class="custom-variant-picker__value-name">
+                {{ marmalade_product.title | escape }}
+              </span>
+            </a>
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var picker = document.querySelector('.custom-variant-picker');
+      if (!picker) return;
+
+      // Scroll active item into view on page load
+      var activeItem = picker.querySelector('.custom-variant-picker__circle-link[aria-current]');
+      if (activeItem) {
+        var scrollContainer = activeItem.closest('.custom-variant-picker__values-scroll');
+        if (scrollContainer) {
+          setTimeout(() => {
+            var scrollLeft = activeItem.offsetLeft - (scrollContainer.clientWidth / 2) + (activeItem.clientWidth / 2);
+            scrollContainer.scrollTo({ left: scrollLeft, behavior: 'smooth' });
+          }, 100);
+        }
+      }
+    });
+  </script>
+
+  <!-- CUSTOM SUBSCRIPTION WIDGET -->
+ 
+  <style>
+    .grove-box-head h3{
+      font-family: 'MyCustomFontMedium', sans-serif !important;
+font-weight: 550 !important;
+font-style: Medium;
+font-size: 24px !important;
+leading-trim: NONE;
+line-height: 32px !important;
+letter-spacing: -1% !important;
+margin-bottom:0 !important;
+
+    }
+    .custom-variant-picker {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .custom-variant-picker__option {
+      display: flex;
+      flex-direction: column;
+      gap: 0px;
+    }
+
+    .custom-variant-picker__label {
+      display: none;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--color-foreground, #000);
+    }
+
+    /* Scroll container */
+    .custom-variant-picker__values-scroll {
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch;
+      margin: 2px 0px 10px 0px;
+      padding: 0px;
+
+      {% comment %} /* Subtle fade on edges to indicate this scrolls */
+      mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent); {% endcomment %}
+    }
+
+    .custom-variant-picker__values-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Values row - NEVER WRAPS */
+    .custom-variant-picker__values {
+      display: flex;
+      gap: 8px;
+      flex-wrap: nowrap;
+      scroll-padding-inline: 4px;
+      width: fit-content;
+    }
+
+    /* Each circle link */
+    .custom-variant-picker__circle-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    /* Circle */
+    .custom-variant-picker__circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1px solid #283A671F;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .custom-variant-picker__circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: 50%;
+    }
+
+    /* Text fallback */
+    .custom-variant-picker__text-fallback {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--color-foreground, #000);
+      line-height: 1;
+    }
+
+    /* Active state */
+    .custom-variant-picker__circle--active {
+      border-color: #283A67;
+    }
+
+    /* Hover state */
+    .custom-variant-picker__circle-link:hover .custom-variant-picker__circle {
+      border-color: #283A67;
+      opacity: 0.9;
+    }
+
+    /* Unavailable */
+    .custom-variant-picker__circle--unavailable {
+      opacity: 0.35;
+      position: relative;
+    }
+
+    .custom-variant-picker__circle--unavailable::after {
+      
+      position: absolute;
+      top: 50%;
+      left: 5px;
+      right: 5px;
+      height: 1.5px;
+      background: #000;
+      transform: rotate(-45deg);
+      transform-origin: center;
+    }
+
+    /* Value name under circle */
+    .custom-variant-picker__value-name {
+      display: none !important;
+      font-size: 11px;
+      color: var(--color-foreground, #000);
+      opacity: 0.7;
+      transition: opacity 0.2s ease;
+    }
+
+    .custom-variant-picker__circle-link[aria-current] .custom-variant-picker__value-name {
+      opacity: 1;
+      font-weight: 600;
+    }
+
+    /* Focus state */
+    .custom-variant-picker__circle-link:focus-visible .custom-variant-picker__circle {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+
+    /* Mobile sizes */
+    @media screen and (max-width: 749px) {
+      .custom-variant-picker__circle {
+        width: 60px;
+        height: 60px;
+      }
+
+      .custom-variant-picker__values {
+        gap: 10px;
+      }
+    }
+  </style>
+{% endif %}
+
+{% comment %} <div class="variant-opt"> {% endcomment %}
+{% comment %} <h4>2. Select Size</h4> {% endcomment %}
+
+{% comment %} <div class="size-cont">
+  <button class="weight-option weight-option--popular">
+ 
+  <div class="weight-option__weight">5 lb</div>
+  <div class="weight-option__savings">FULL PRICE</div>
+</button>
+
+<!-- 10lb Option -->
+<button class="weight-option">
+  <span class="weight-option__badge weight-option__badge--popular">POPULAR</span>
+  <div class="weight-option__weight">10 lb</div>
+  <div class="weight-option__savings">FREE SHIPPING</div>
+</button>
+</div> {% endcomment %}
+
+
+
+{% comment %} </div> {% endcomment %}
+
+ {% render 'subscription', product_resource: product_resource %}
+ </div>
+
